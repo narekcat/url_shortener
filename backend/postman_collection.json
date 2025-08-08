@@ -1,0 +1,378 @@
+{
+	"info": {
+		"_postman_id": "0dafd2b5-6865-4bc2-b973-5007d941f165",
+		"name": "URL Shortener API",
+		"description": "Complete API collection for testing the URL Shortener backend",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "85663"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/health",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"health"
+					]
+				},
+				"description": "Check if the API server is running"
+			},
+			"response": []
+		},
+		{
+			"name": "Create Short URL",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Save shortCode and id for other requests",
+							"if (pm.response.code === 201) {",
+							"    const responseJson = pm.response.json();",
+							"    pm.collectionVariables.set('short_code', responseJson.shortCode);",
+							"    pm.collectionVariables.set('url_id', responseJson.id);",
+							"    console.log('Short code saved:', responseJson.shortCode);",
+							"    console.log('URL ID saved:', responseJson.id);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"url\": \"https://www.example.com\",\n  \"customSlug\": null,\n  \"userId\": null\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls"
+					]
+				},
+				"description": "Create a new shortened URL"
+			},
+			"response": []
+		},
+		{
+			"name": "Create Short URL with Custom Slug",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"url\": \"https://www.google.com\",\n  \"customSlug\": \"google\",\n  \"userId\": null\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls"
+					]
+				},
+				"description": "Create a shortened URL with a custom slug"
+			},
+			"response": []
+		},
+		{
+			"name": "Create Short URL - Invalid URL",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"url\": \"not-a-valid-url\",\n  \"customSlug\": null,\n  \"userId\": null\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls"
+					]
+				},
+				"description": "Test error handling with invalid URL"
+			},
+			"response": []
+		},
+		{
+			"name": "Get All URLs",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/urls",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls"
+					]
+				},
+				"description": "Retrieve all shortened URLs"
+			},
+			"response": []
+		},
+		{
+			"name": "Get URL Statistics",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/urls/{{short_code}}/stats",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls",
+						"{{short_code}}",
+						"stats"
+					]
+				},
+				"description": "Get detailed statistics for a specific short URL"
+			},
+			"response": []
+		},
+		{
+			"name": "Redirect to Original URL",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/{{short_code}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"{{short_code}}"
+					]
+				},
+				"description": "Test the redirect functionality (this will increment visit count)"
+			},
+			"response": []
+		},
+		{
+			"name": "Update URL",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"Updated Title\",\n  \"description\": \"Updated description for this URL\",\n  \"isActive\": true\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls/{{url_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls",
+						"{{url_id}}"
+					]
+				},
+				"description": "Update URL metadata"
+			},
+			"response": []
+		},
+		{
+			"name": "Update URL - Change Short Code",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"shortCode\": \"newcode888\",\n  \"title\": \"URL with New Code\"\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls/{{url_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls",
+						"{{url_id}}"
+					]
+				},
+				"description": "Update the short code for an existing URL"
+			},
+			"response": []
+		},
+		{
+			"name": "Deactivate URL",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"isActive\": false\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls/{{url_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls",
+						"{{url_id}}"
+					]
+				},
+				"description": "Deactivate a URL (it will no longer redirect)"
+			},
+			"response": []
+		},
+		{
+			"name": "Test Redirect to Inactive URL",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/{{short_code}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"{{short_code}}"
+					]
+				},
+				"description": "Test redirecting to an inactive URL (should return 404)"
+			},
+			"response": []
+		},
+		{
+			"name": "Reactivate URL",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"isActive\": true\n}"
+				},
+				"url": {
+					"raw": "{{base_url}}/api/urls/{{url_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls",
+						"{{url_id}}"
+					]
+				},
+				"description": "Reactivate a URL"
+			},
+			"response": []
+		},
+		{
+			"name": "Test 404 - Invalid Short Code",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/invalid-code-123",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"invalid-code-123"
+					]
+				},
+				"description": "Test 404 response for non-existent short code"
+			},
+			"response": []
+		},
+		{
+			"name": "Delete URL",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/api/urls/{{url_id}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"api",
+						"urls",
+						"{{url_id}}"
+					]
+				},
+				"description": "Delete a URL (this should be run last as it removes the URL)"
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3002",
+			"type": "string"
+		},
+		{
+			"key": "short_code",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "url_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
